@@ -48,6 +48,7 @@ namespace ShopTARpe25.ApplicationServices.Services
             return domain;
         }
 
+        //lubab sisestada negatiivset Area numbrit, aga me ei taha seda
         public async Task<RealEstate> Update(RealEstateDto dto)
         {
             RealEstate domain = new RealEstate();
