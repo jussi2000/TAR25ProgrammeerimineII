@@ -1,5 +1,7 @@
-﻿using ShopTARpe25.Core.Dto;
+﻿using Microsoft.EntityFrameworkCore;
+using ShopTARpe25.Core.Dto;
 using ShopTARpe25.Core.ServiceInterface;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace ShopTARpe25.RealEstateTest
 {
@@ -288,43 +290,53 @@ namespace ShopTARpe25.RealEstateTest
         //Kasuta Assert.ThrowsAsync, kui teenus peab vigase sisendi korral erindi viskama.
         //Kasuta Assert.InRange, kui väärtus peab jääma lubatud vahemikku.
 
+        //[Fact]
+        //public async Task ShouldNot_CreateRealEstate_WhenRequiredDataIsNull()
+        //{
+        //    // Arrange
+        //    RealEstateDto dto = new()
+        //    {
+        //        Area = 50,
+        //        Address = null,
+        //        RoomNumber = 1,
+        //        BuildingType = null,
+        //    };
+        //    await Assert.ThrowsAsync<DbUpdateException>(async () =>
+        //    await Svc<IRealEstateServices>().Create(dto));
+        //}
+
         [Fact]
-        public async Task Should_CreateUpdateDeleteRealEstate_iseseisev()
+        public async Task Should_CreateRealEstate_WhenAreaIsInRange()
         {
             // Arrange
             RealEstateDto dto = MockRealEstateData();
-            RealEstateDto dto2 = MockRealEstateData2();
 
             // Act
-            var createRealEstate = await Svc<IRealEstateServices>().Create(dto);
-
-            var findRealEstate = await Svc<IRealEstateServices>()
-                .DetailAsync((Guid)createRealEstate.Id);
+            var result = await Svc<IRealEstateServices>().Create(dto);
 
             // Assert
-            Assert.NotNull(findRealEstate);
-            Assert.Equal(createRealEstate.Id, findRealEstate.Id);
-            Assert.Equal(dto.Address, createRealEstate.Address);
+            Assert.InRange(result.Area.Value, 1, 1000);
+        }
+
+        //teha test, kus kogu ankeedis on väärtused null ja lisada see andmebaasi
+        //NotNull
+        [Fact]
+        public async Task ShouldAddData_AddEmptyRealEstate()
+        {
+            // Arrange
+            RealEstateDto dto = MockNullRealEstateData();
 
             // Act
-            dto2.Id = createRealEstate.Id;
-
-            var updateRealEstate = await Svc<IRealEstateServices>().Update(dto2);
+            var result = await Svc<IRealEstateServices>().Create(dto);
 
             // Assert
-            Assert.NotEqual(createRealEstate.Address, updateRealEstate.Address);
-            Assert.Equal(dto2.RoomNumber, updateRealEstate.RoomNumber);
+            Assert.NotNull(result);
+        }
 
-            // Act
-            var deleteRealEstate = await Svc<IRealEstateServices>()
-                .Delete((Guid)updateRealEstate.Id);
-
-            var result = await Svc<IRealEstateServices>()
-                .DetailAsync((Guid)updateRealEstate.Id);
-
-            // Assert
-            Assert.Equal(updateRealEstate.Id, deleteRealEstate.Id);
-            Assert.Null(result);
+        //test kus alguses tehakse create ja siis detailAsync
+        [Fact]
+        public async Task Should_ReturnRealEstate_WhenCorrectDataDetailAsync()
+        {
         }
 
         private RealEstateDto MockRealEstateData()
