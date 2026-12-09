@@ -481,6 +481,8 @@ namespace ShopTARpe25.RealEstateTest
         }
 
         //kustutamisel tagastatakse kustutatud kinnisvara
+        //milleks Theory testi on vaja?
+        //selleks, et mitut andme rida korraga testida
         [Theory]
         [InlineData("Haapsalu", 2)]
         [InlineData("Rakvere", 4)]
