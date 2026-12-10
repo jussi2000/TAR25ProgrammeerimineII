@@ -428,7 +428,7 @@ namespace ShopTARpe25.RealEstateTest
                 {
                     Area = 75.0,
                     RoomNumber = roomNumber,
-                    Address = address, 
+                    Address = address,
                     BuildingType = "House"
                 });
 
@@ -461,7 +461,8 @@ namespace ShopTARpe25.RealEstateTest
                     BuildingType = "Apartment",
                 });
 
-            var updateDto = new RealEstateDto{
+            var updateDto = new RealEstateDto
+            {
                 //Id = created.Id,
                 Area = NewArea,
                 RoomNumber = NewroomNumber,
@@ -508,6 +509,70 @@ namespace ShopTARpe25.RealEstateTest
             Assert.Equal(roomNumber, deleted.RoomNumber);
         }
 
+        //see loob kinnisvara, leiab selle, uuendab välju, kontrollib muutunud väärtusi
+        //ning kustutab objekti
+        [Theory]
+        [InlineData("Tallinn", "Pärnu", 2, 4, 65.0, 120.0)]
+        [InlineData("Tatru", "Viljandi", 3, 5, 80.0, 145.0)]
+        [InlineData("Rakvere", "Haapsalu", 1, 2, 45.0, 70.0)]
+        public async Task Should_CreateFindUpdateDeleteRealEstate(
+        string address, // Tartu, Tallinn; ...
+        string Newaddress,
+        int roomNumber, //roomnumber 2; 4; ...
+        int NewroomNumber,
+        double Area, // Ruutmeetrites, mitu ruutmeetrit seal on
+        double NewArea)
+        {
+            var service = Svc<IRealEstateServices>();
+            var dto = new RealEstateDto
+            {
+                Area = Area,
+                RoomNumber = roomNumber,
+                Address = address,
+                BuildingType = "House"
+            };
+
+            //act
+            var created = await Svc<IRealEstateServices>().Create(dto); 
+            var found = await service.DetailAsync((Guid)created.Id);
+
+            Assert.NotNull(found);
+
+            var updateDto = new RealEstateDto
+            {
+                Id = found.Id,
+                Address = Newaddress,
+                RoomNumber = NewroomNumber,
+                Area = NewArea,
+                BuildingType = found.BuildingType
+            };
+
+            var updated = await Svc<IRealEstateServices>().Update(dto);
+            var foundAfterUpdate = await Svc<IRealEstateServices>().DetailAsync((Guid)created.Id);
+
+            var delete = await Svc<IRealEstateServices>().Delete((Guid)created.Id);
+            var foundAfterDelete = await Svc<IRealEstateServices>().DetailAsync((Guid)created.Id);
+
+            //Assert loomine ja leidmine(6)
+            Assert.NotNull(created);
+            Assert.NotNull(found);
+
+            Assert.Equal(Newaddress, updated.Address);
+            Assert.Equal(NewroomNumber, updated.RoomNumber);
+            Assert.Equal(NewArea, updated.Area);
+
+            Assert.NotEqual(address, updated.Address);
+            Assert.NotEqual(roomNumber, updated.RoomNumber);
+            Assert.NotEqual(Area, updated.Area);
+
+
+            //Assert uuendamine(8)
+
+            //Assert uuesti DB-st lugemine, et vaadata andmete lugemist(4)
+
+            //Asset kustutamine(3)
+
+        }
 
         private RealEstateDto MockRealEstateData()
         {
