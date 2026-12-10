@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Update.Internal;
 using ShopTARpe25.Core.Domain;
 using ShopTARpe25.Core.Dto;
 using ShopTARpe25.Core.ServiceInterface;
@@ -547,9 +548,12 @@ namespace ShopTARpe25.RealEstateTest
                 BuildingType = found.BuildingType
             };
 
-            var updated = await Svc<IRealEstateServices>().Update(dto);
+            //uuendame ja uue objekti leidmine
+            var updated = await Svc<IRealEstateServices>().Update(updateDto);
             var foundAfterUpdate = await Svc<IRealEstateServices>().DetailAsync((Guid)created.Id);
 
+
+            //kustutab objekti ja proovime uuesti seda leida
             var delete = await Svc<IRealEstateServices>().Delete((Guid)created.Id);
             var foundAfterDelete = await Svc<IRealEstateServices>().DetailAsync((Guid)created.Id);
 
@@ -557,20 +561,34 @@ namespace ShopTARpe25.RealEstateTest
             Assert.NotNull(created);
             Assert.NotNull(found);
 
-            Assert.Equal(Newaddress, updated.Address);
-            Assert.Equal(NewroomNumber, updated.RoomNumber);
-            Assert.Equal(NewArea, updated.Area);
-
-            Assert.NotEqual(address, updated.Address);
-            Assert.NotEqual(roomNumber, updated.RoomNumber);
-            Assert.NotEqual(Area, updated.Area);
-
+            Assert.Equal(created.Id, found.Id);
+            Assert.Equal(address, found.Address);
+            Assert.Equal(roomNumber, found.RoomNumber);
+            Assert.Equal(Area, found.Area);
 
             //Assert uuendamine(8)
+            Assert.NotNull(updated);
+            Assert.Equal(created.Id, updated.Id);
+
+            Assert.NotEqual(address, updated.Address);
+            Assert.Equal(Newaddress, updated.Address);
+
+            Assert.NotEqual(roomNumber, updated.RoomNumber);
+            Assert.Equal(NewroomNumber, updated.RoomNumber);
+
+            Assert.Equal(Area, updated.Area);
+            Assert.InRange(updated.RoomNumber, 1, 20);
 
             //Assert uuesti DB-st lugemine, et vaadata andmete lugemist(4)
+            Assert.NotNull(foundAfterUpdate);
+            Assert.Equal(Newaddress, foundAfterUpdate.Address);
+            Assert.Equal(NewroomNumber, foundAfterUpdate.RoomNumber);
+            Assert.Equal(NewArea, foundAfterUpdate.Area);
 
             //Asset kustutamine(3)
+            Assert.NotNull(delete);
+            Assert.Equal(created.Id, delete.Id);
+            Assert.Null(foundAfterDelete);
 
         }
 
