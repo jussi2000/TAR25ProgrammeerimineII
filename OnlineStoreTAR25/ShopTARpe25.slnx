@@ -4,6 +4,6 @@
   <Project Path="StoreTAR25.Data/ShopTARpe25.Data.csproj" />
   <Project Path="StoreTARpe25.Core/ShopTARpe25.Core.csproj" />
   <Project Path="TestProject/ShopTARpe25.TestProject.csproj" Id="2fec0187-2e03-4bbb-be59-a2ad7b8c5740">
-    <Build Solution="Debug|*" Project="false" />
+    <Build Solution="Debug|*" Project="true" />
   </Project>
 </Solution>
