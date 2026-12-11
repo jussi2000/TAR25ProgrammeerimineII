@@ -3,4 +3,5 @@
   <Project Path="OnlineStoreTAR25ApplicationServices/ShopTARpe25.ApplicationServices.csproj" />
   <Project Path="StoreTAR25.Data/ShopTARpe25.Data.csproj" />
   <Project Path="StoreTARpe25.Core/ShopTARpe25.Core.csproj" />
+  <Project Path="TestProject/TestProject.csproj" Id="2fec0187-2e03-4bbb-be59-a2ad7b8c5740" />
 </Solution>
